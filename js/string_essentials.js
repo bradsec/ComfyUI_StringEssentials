@@ -1,5 +1,5 @@
-import { app } from "../../../scripts/app.js";
-import { ComfyWidgets } from "../../../scripts/widgets.js";
+import { app } from "../../scripts/app.js";
+import { ComfyWidgets } from "../../scripts/widgets.js";
 
 // Consistent sizing for all String Essentials nodes
 const DEFAULT_NODE_WIDTH = 400;

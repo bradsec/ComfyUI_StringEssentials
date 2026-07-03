@@ -1,5 +1,3 @@
-import re
-
 class StringConditionalAppendNode:
     @classmethod
     def INPUT_TYPES(cls):

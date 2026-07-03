@@ -95,7 +95,10 @@ class StringMultiReplaceNode:
                     f"StringMultiReplace: invalid regex for search '{search_str}': {e}. "
                     f"Disable use_regex to treat search strings as literal text."
                 )
-            result = regex.sub(replace_str, result)
+            # re.sub always parses the replacement as a template (\1, \g<>);
+            # in literal mode insert the user's text verbatim instead.
+            replacement = replace_str if use_regex else replace_str.replace("\\", "\\\\")
+            result = regex.sub(replacement, result)
 
         if remove_extra_spaces:
             result = self.cleanup_text(result)
