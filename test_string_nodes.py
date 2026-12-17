@@ -3,6 +3,7 @@ from string_strip_node import StringStripNode
 from string_multi_replace_node import StringMultiReplaceNode
 from string_conditional_append_node import StringConditionalAppendNode
 from string_contains_any_node import StringContainsAnyNode
+from string_contains_all_node import StringContainsAllNode
 
 class TestStringNodes(unittest.TestCase):
     def setUp(self):
@@ -10,6 +11,7 @@ class TestStringNodes(unittest.TestCase):
         self.replace_node = StringMultiReplaceNode()
         self.append_node = StringConditionalAppendNode()
         self.contains_any_node = StringContainsAnyNode()
+        self.contains_all_node = StringContainsAllNode()
 
     def test_strip_basic_functionality(self):
         input_string = "This is a test string with test word"
@@ -431,6 +433,8 @@ goodbye"""
         self.assertTrue(result)
         self.assertEqual(matched, "anime")
 
+    
+
     def test_contains_any_not_found(self):
         # No match, returns False
         result, matched = self.contains_any_node.contains_any(
@@ -524,6 +528,206 @@ anime
         )
         self.assertTrue(result)
         self.assertEqual(matched, "anim")
+
+    # Tests for StringContainsAllNode
+    def test_contains_all_found(self):
+        # All expected substrings present, returns True
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime manga portrait",
+            expected_strings="""anime
+manga""",
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime\nmanga")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_one_missing(self):
+        # One expected substring absent, returns False with missing reported
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="""anime
+manga""",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "anime")
+        self.assertEqual(missing, "manga")
+
+    def test_contains_all_multiple_missing_preserves_order(self):
+        # Several missing, output order matches input order
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful landscape",
+            expected_strings="""anime
+manga
+portrait""",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "anime\nmanga\nportrait")
+
+    def test_contains_all_case_insensitive(self):
+        # Default case-insensitive behavior
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful ANIME portrait",
+            expected_strings="anime",
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_case_sensitive_miss(self):
+        # Case-sensitive matching, wrong case is missing
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful ANIME portrait",
+            expected_strings="anime",
+            match_case=True
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "anime")
+
+    def test_contains_all_empty_input(self):
+        # Empty input string, all expected missing
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="",
+            expected_strings="anime",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "anime")
+
+    def test_contains_all_empty_expected(self):
+        # Empty expected list returns False with no output
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_whitespace_expected(self):
+        # Whitespace-only lines are ignored
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="""
+anime
+   """,
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_duplicates_preserved(self):
+        # Duplicate expected entries are reported independently when found
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="""anime
+anime""",
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime\nanime")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_partial_match(self):
+        # Partial substring match: "anim" matches inside "animation"
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful animation",
+            expected_strings="anim",
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anim")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_case_sensitive_found(self):
+        # Case-sensitive matching with exact case
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful ANIME portrait",
+            expected_strings="ANIME",
+            match_case=True
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "ANIME")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_mixed_matched_and_missing_preserves_order(self):
+        # Both outputs populated; each preserves original expected order
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="anime portrait",
+            expected_strings="""manga
+anime
+cel-shaded
+portrait""",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "anime\nportrait")
+        self.assertEqual(missing, "manga\ncel-shaded")
+
+    def test_contains_all_padded_expected_lines(self):
+        # Leading/trailing whitespace on real phrase lines is stripped
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="""  anime  
+  portrait  """,
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime\nportrait")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_duplicate_missing_entries_preserved(self):
+        # Duplicate expected entries are reported independently when missing
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful landscape",
+            expected_strings="""anime
+anime""",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "anime\nanime")
+
+    def test_contains_all_internal_whitespace_not_normalized(self):
+        # Repeated internal whitespace is not collapsed; literal substring only
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="anime  portrait",
+            expected_strings="anime portrait",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "anime portrait")
+
+    def test_contains_all_whitespace_only_expected(self):
+        # Only blank/whitespace lines in expected list behave like an empty list
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="  \n\n \t\n",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_crlf_expected(self):
+        # Windows-style line endings are split correctly by splitlines()
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime manga portrait",
+            expected_strings="anime\r\nmanga",
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime\nmanga")
+        self.assertEqual(missing, "")
 
 
     # Tests for sort_by_length parameter (Issue #11)
