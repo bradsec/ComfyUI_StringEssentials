@@ -707,6 +707,28 @@ anime""",
         self.assertEqual(matched, "")
         self.assertEqual(missing, "anime portrait")
 
+    def test_contains_all_whitespace_only_expected(self):
+        # Only blank/whitespace lines in expected list behave like an empty list
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime portrait",
+            expected_strings="  \n\n \t\n",
+            match_case=False
+        )
+        self.assertFalse(result)
+        self.assertEqual(matched, "")
+        self.assertEqual(missing, "")
+
+    def test_contains_all_crlf_expected(self):
+        # Windows-style line endings are split correctly by splitlines()
+        result, matched, missing = self.contains_all_node.contains_all(
+            input_string="A beautiful anime manga portrait",
+            expected_strings="anime\r\nmanga",
+            match_case=False
+        )
+        self.assertTrue(result)
+        self.assertEqual(matched, "anime\nmanga")
+        self.assertEqual(missing, "")
+
 
     # Tests for sort_by_length parameter (Issue #11)
     def test_replace_sort_by_length_default(self):
