@@ -6,6 +6,7 @@ from .string_multi_replace_node import StringMultiReplaceNode
 from .string_preview_node import StringPreviewNode
 from .string_conditional_append_node import StringConditionalAppendNode
 from .string_contains_any_node import StringContainsAnyNode
+from .string_contains_all_node import StringContainsAllNode
 
 NODE_CLASS_MAPPINGS = {
     "StringTextbox": StringTextboxNode,
@@ -13,7 +14,8 @@ NODE_CLASS_MAPPINGS = {
     "StringMultiReplace": StringMultiReplaceNode,
     "StringPreview": StringPreviewNode,
     "StringConditionalAppend": StringConditionalAppendNode,
-    "StringContainsAny": StringContainsAnyNode
+    "StringContainsAny": StringContainsAnyNode,
+    "StringContainsAll": StringContainsAllNode
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -22,7 +24,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "StringMultiReplace": "String Multi Replace",
     "StringPreview": "String Preview",
     "StringConditionalAppend": "String Conditional Append",
-    "StringContainsAny": "String Contains Any"
+    "StringContainsAny": "String Contains Any",
+    "StringContainsAll": "String Contains All"
 }
 
 WEB_DIRECTORY = "./js"

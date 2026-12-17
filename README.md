@@ -9,6 +9,7 @@ Simple string manipulation nodes for ComfyUI (strip/remove text strings, search 
 - String Multi Replace
 - String Conditional Append
 - String Contains Any
+- String Contains All
 - String Preview
 
 ***Once added nodes can be found under the `Add Node` > `utils` > `StringEssentials` menu.***
@@ -17,6 +18,7 @@ Simple string manipulation nodes for ComfyUI (strip/remove text strings, search 
 - Remove or replace text, words, numbers in input strings
 - Conditionally append text only when not already present
 - Check if text contains any of multiple substrings (for conditional workflows)
+- Check if text contains all of multiple substrings (for conditional workflows)
 - Handle multi-word strings (partial sentences/phrases)
 - Case-sensitive/insensitive matching
 - Whole string matching option
@@ -91,6 +93,19 @@ Checks if the input string contains any of the specified substrings. Returns a b
 # Example Usage
 
 ![exampleusage](images/examplecontainsany.png) 
+
+## String Contains All
+Checks if the input string contains all of the expected substrings. Non-mutating — the input string is not modified. Useful for conditional workflows that require every listed phrase to be present, such as only loading a style LoRA when the prompt includes both `anime` and `cel-shaded`.
+
+### Inputs
+- **`input_string`**: The string or text to search within (connection input)
+- **`expected_strings`**: List of expected substrings (one per line)
+- **`match_case`**: Enable/disable case-sensitive search (default: disabled)
+
+### Outputs
+- **`all_found`**: Boolean indicating whether every expected substring was found
+- **`matched_strings`**: Expected substrings that were found (one per line, original order)
+- **`missing_strings`**: Expected substrings that were not found (one per line, original order)
 
 ## String Preview
 Simply displays a string output. Can be used to view the results/changes to the input_string by the `String Strip` or `String Replace`.  
