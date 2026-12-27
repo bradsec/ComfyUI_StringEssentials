@@ -38,7 +38,7 @@ Removes specified strings from input text. Each line should contain the string t
 - **`input_string`**: The string or text to process
 - **`strings_to_remove`**: List of strings to remove (one per line)
 - **`match_case`**: Enable/disable case-sensitive matching
-- **`match_whole_string`**: Ensure only exact matches are removed
+- **`match_whole_string`**: Ensure only whole-word matches are removed
 - **`preserve_punctuation`**: Keep punctuation marks adjacent to matched text (default: enabled)
 - **`remove_extra_spaces`**: Clean up extra spaces after removal
 
@@ -50,9 +50,9 @@ Replaces text strings with new strings (replace/swap words etc.). Each line shou
 ### Inputs
 - **`input_string`**: The string or text to process
 - **`replacement_pairs`**: List of search::replace pairs (one per line)
-- **`replacement_delimiter`**: Character(s) that separate search and replace strings (default: `::`)
+- **`replacement_delimiter`**: Non-empty separator between search and replacement text (default: `::`)
 - **`match_case`**: Enable/disable case-sensitive matching
-- **`match_whole_string`**: Ensure only exact matches are replaced
+- **`match_whole_string`**: Ensure only whole-word matches are replaced
 - **`preserve_punctuation`**: Keep punctuation marks adjacent to matched text (default: enabled)
 - **`remove_extra_spaces`**: Clean up extra spaces after replacement
 - **`sort_by_length`**: When enabled, longer search strings are replaced first to prevent substring clobbering. Disable to process pairs in input order, allowing intentional chaining (default: enabled)
@@ -115,14 +115,18 @@ In ComfyUI, open **Manager > Custom Nodes Manager**, search for **ComfyUI_String
 ```bash
 git clone https://github.com/bradsec/ComfyUI_StringEssentials.git
 ```
-3. Restart ComfyUI or refresh your nodes.
+3. Restart ComfyUI.
 4. Select nodes from the `Add Node` > `utils` > `StringEssentials` menu.
 
 ---
 
+## Tests
+
+Run `python -m unittest test_string_nodes -v` from the package directory.
+
 ## Compatibility
 
-Dual API: exports the legacy V1 `NODE_CLASS_MAPPINGS` and a V3 `comfy_entrypoint` (`comfy_api`). Verified on ComfyUI 0.25.0. On builds whose loader reads `NODE_CLASS_MAPPINGS` first, the V1 path is used and `comfy_entrypoint` is skipped, so nodes are not registered twice.
+Tested on ComfyUI 0.50.0 with frontend 1.62.3 and Python 3.12. The package registers through the V3 API (`comfy_entrypoint`) when `comfy_api.v0_0_2` provides the features it needs, and falls back to V1 `NODE_CLASS_MAPPINGS` on older builds. It never registers both.
 
 ## Support
 

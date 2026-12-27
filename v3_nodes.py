@@ -1,21 +1,30 @@
 """V3 (comfy_api schema) wrappers for the StringEssentials nodes.
 
 Import-guarded: if comfy_api is unavailable (older ComfyUI), this module exposes
-nothing and the V1 NODE_CLASS_MAPPINGS in __init__.py remain the only path.
+no entrypoint and the V1 mappings in __init__.py remain the only path.
 
 The wrappers are thin adapters. Each V3 node is built from the matching V1 class
 by reading its INPUT_TYPES / RETURN_TYPES / RETURN_NAMES, and its execute()
 delegates to the V1 class method, so the string logic is never forked.
 """
 
+import importlib
+
 try:
-    from comfy_api.v0_0_2 import io, ui, ComfyExtension
-    _V3_AVAILABLE = True
-except ImportError:
-    _V3_AVAILABLE = False
+    _api = importlib.import_module("comfy_api.v0_0_2")
+except ModuleNotFoundError as exc:
+    if exc.name not in ("comfy_api", "comfy_api.v0_0_2"):
+        raise
+    _api = None
 
-
-if _V3_AVAILABLE:
+io = getattr(_api, "io", None)
+if (hasattr(_api, "ComfyExtension")
+        and all(hasattr(io, name) for name in ("ComfyNode", "Schema", "NodeOutput"))
+        and all(hasattr(getattr(io, name, None), "Input") for name in ('Combo', 'String', 'Int', 'Boolean'))
+        and all(hasattr(getattr(io, name, None), "Output") for name in ('String', 'Int', 'Boolean'))
+        and hasattr(getattr(_api, "ui", None), "PreviewText")):
+    ComfyExtension = _api.ComfyExtension
+    ui = _api.ui
 
     _OUT = {"STRING": io.String, "BOOLEAN": io.Boolean, "INT": io.Int}
 
@@ -26,7 +35,7 @@ if _V3_AVAILABLE:
             return io.Combo.Input(name, options=t, default=opts.get("default"),
                                   tooltip=opts.get("tooltip"), optional=optional)
         if t == "STRING":
-            return io.String.Input(name, default=opts.get("default", ""),
+            return io.String.Input(name, default=opts.get("default"),
                                    multiline=opts.get("multiline", False),
                                    placeholder=opts.get("placeholder"),
                                    tooltip=opts.get("tooltip"),
@@ -63,7 +72,7 @@ if _V3_AVAILABLE:
         class _V3(io.ComfyNode):
             @classmethod
             def define_schema(cls):
-                return io.Schema(
+                schema = io.Schema(
                     node_id=node_id,
                     display_name=display_name,
                     category=v1_cls.CATEGORY,
@@ -72,6 +81,9 @@ if _V3_AVAILABLE:
                     outputs=_build_outputs(v1_cls),
                     is_output_node=is_output,
                 )
+                if hasattr(schema, "search_aliases"):
+                    schema.search_aliases = [display_name.removeprefix("String ") + " text"]
+                return schema
 
             @classmethod
             def execute(cls, **kwargs) -> io.NodeOutput:
@@ -96,9 +108,9 @@ if _V3_AVAILABLE:
         async def get_node_list(self):
             # Imported at call time (after the package finished importing) to
             # avoid a circular import with __init__.py.
-            from . import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
-            return [make_v3(nid, NODE_DISPLAY_NAME_MAPPINGS.get(nid, nid), cls)
-                    for nid, cls in NODE_CLASS_MAPPINGS.items()]
+            from . import _NODE_CLASS_MAPPINGS, _NODE_DISPLAY_NAME_MAPPINGS
+            return [make_v3(nid, _NODE_DISPLAY_NAME_MAPPINGS.get(nid, nid), cls)
+                    for nid, cls in _NODE_CLASS_MAPPINGS.items()]
 
     async def comfy_entrypoint() -> "StringEssentialsExtension":
         return StringEssentialsExtension()

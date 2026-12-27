@@ -1,6 +1,8 @@
 import re
 
 class StringMultiReplaceNode:
+    DESCRIPTION = "Apply search and replacement pairs with optional regular expressions."
+
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -10,7 +12,7 @@ class StringMultiReplaceNode:
                     "tooltip": "The string to process"
                 }),
                 "replacement_pairs": ("STRING", {"multiline": True, "default": "", "placeholder": "Enter replacement pairs (one per line)",
-                    "tooltip": "Enter replacement pairs (one per line). Format: 'search<delimiter>replace'. Default delimiter is ':' (colon)"}),
+                    "tooltip": "Enter replacement pairs (one per line). Format: 'search<delimiter>replace'. Default delimiter is '::'"}),
                 "replacement_delimiter": ("STRING", {"default": "::",
                     "tooltip": "Character(s) that separate search and replace strings. Default is two '::' (colons)"}),
                 "match_case": ("BOOLEAN", {"default": False,
@@ -52,6 +54,8 @@ class StringMultiReplaceNode:
             if not line or line.isspace() or replacement_delimiter not in line:
                 continue
 
+            if not replacement_delimiter:
+                raise ValueError("replacement_delimiter must be a non-empty string")
             search_str, replace_str = line.split(replacement_delimiter, 1)
             search_str = search_str.strip()
             # Don't strip replace_str to allow intentional spaces/whitespace (Issue #8)

@@ -1,4 +1,6 @@
 class StringConditionalAppendNode:
+    DESCRIPTION = "Add missing strings at the beginning or end of the input."
+
     @classmethod
     def INPUT_TYPES(cls):
         return {

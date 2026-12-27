@@ -1,4 +1,6 @@
 class StringPreviewNode:
+    DESCRIPTION = "Display the input text and pass it through unchanged."
+
     @classmethod
     def INPUT_TYPES(cls):
         return {

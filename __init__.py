@@ -7,7 +7,7 @@ from .string_preview_node import StringPreviewNode
 from .string_conditional_append_node import StringConditionalAppendNode
 from .string_contains_any_node import StringContainsAnyNode
 
-NODE_CLASS_MAPPINGS = {
+_NODE_CLASS_MAPPINGS = {
     "StringTextbox": StringTextboxNode,
     "StringStrip": StringStripNode,
     "StringMultiReplace": StringMultiReplaceNode,
@@ -16,7 +16,7 @@ NODE_CLASS_MAPPINGS = {
     "StringContainsAny": StringContainsAnyNode
 }
 
-NODE_DISPLAY_NAME_MAPPINGS = {
+_NODE_DISPLAY_NAME_MAPPINGS = {
     "StringTextbox": "String Textbox",
     "StringStrip": "String Strip",
     "StringMultiReplace": "String Multi Replace",
@@ -27,13 +27,12 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
 WEB_DIRECTORY = "./js"
 
-__all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
+from . import v3_nodes
 
-# V3 schema wrappers, exposed only when comfy_api is importable. On the 0.25.0
-# loader the V1 NODE_CLASS_MAPPINGS above win and comfy_entrypoint is skipped,
-# so the nodes are not registered twice.
-try:
-    from .v3_nodes import comfy_entrypoint  # noqa: F401
-    __all__.append("comfy_entrypoint")
-except ImportError:
-    pass
+if hasattr(v3_nodes, "comfy_entrypoint"):
+    comfy_entrypoint = v3_nodes.comfy_entrypoint
+    __all__ = ["comfy_entrypoint", "WEB_DIRECTORY"]
+else:
+    NODE_CLASS_MAPPINGS = _NODE_CLASS_MAPPINGS
+    NODE_DISPLAY_NAME_MAPPINGS = _NODE_DISPLAY_NAME_MAPPINGS
+    __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]

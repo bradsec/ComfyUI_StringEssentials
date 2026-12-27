@@ -4,12 +4,32 @@ from string_multi_replace_node import StringMultiReplaceNode
 from string_conditional_append_node import StringConditionalAppendNode
 from string_contains_any_node import StringContainsAnyNode
 
+class TestRegistration(unittest.TestCase):
+    def test_v3_entrypoint_is_exclusive(self):
+        import importlib.util
+        import sys
+        from unittest.mock import Mock, patch
+
+        api = Mock(ComfyExtension=object)
+        api.io.ComfyNode = object
+        spec = importlib.util.spec_from_file_location("test_pack", "__init__.py")
+        pack = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"test_pack": pack, "comfy_api.v0_0_2": api}):
+            spec.loader.exec_module(pack)
+            self.assertTrue(callable(pack.comfy_entrypoint))
+            self.assertFalse(hasattr(pack, "NODE_CLASS_MAPPINGS"))
+
+
 class TestStringNodes(unittest.TestCase):
     def setUp(self):
         self.strip_node = StringStripNode()
         self.replace_node = StringMultiReplaceNode()
         self.append_node = StringConditionalAppendNode()
         self.contains_any_node = StringContainsAnyNode()
+
+    def test_empty_replacement_delimiter(self):
+        with self.assertRaisesRegex(ValueError, "replacement_delimiter"):
+            self.replace_node.string_replace("a", "a::b", "", False, False, True, True)
 
     def test_strip_basic_functionality(self):
         input_string = "This is a test string with test word"

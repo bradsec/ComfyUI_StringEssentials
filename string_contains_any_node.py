@@ -1,6 +1,8 @@
 class StringContainsAnyNode:
     """Check if an input string contains any of multiple substrings."""
 
+    DESCRIPTION = "Return whether any listed substring occurs and the first match in list order."
+
     @classmethod
     def INPUT_TYPES(cls):
         return {

@@ -1,4 +1,6 @@
 class StringTextboxNode:
+    DESCRIPTION = "Pass multiline text to another node."
+
     @classmethod
     def INPUT_TYPES(cls):
         return {

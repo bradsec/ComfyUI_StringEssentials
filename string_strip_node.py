@@ -1,6 +1,8 @@
 import re
 
 class StringStripNode:
+    DESCRIPTION = "Remove the listed strings from text, one search term per line."
+
     @classmethod
     def INPUT_TYPES(cls):
         return {
