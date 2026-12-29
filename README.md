@@ -24,6 +24,29 @@ Simple string manipulation nodes for ComfyUI (strip/remove text strings, search 
 - Optional regex pattern matching in search/replace
 - Configurable replacement order (longest-first or input-order)
 
+## Compatibility
+
+Tested on ComfyUI 0.50.0 with frontend 1.62.3 and Python 3.12. The package registers through the V3 API (`comfy_entrypoint`) when `comfy_api.v0_0_2` provides the features it needs, and falls back to V1 `NODE_CLASS_MAPPINGS` on older builds. It never registers both.
+
+## Installation
+
+### ComfyUI Manager (recommended)
+
+In ComfyUI, open **Manager > Custom Nodes Manager**, search for **ComfyUI_StringEssentials**, click **Install**, then restart ComfyUI.
+
+### Manual install
+1. Navigate to the `custom_nodes` directory in your ComfyUI installation path.
+2. Clone the repository:
+```bash
+git clone https://github.com/bradsec/ComfyUI_StringEssentials.git
+```
+3. Restart ComfyUI.
+4. Select nodes from the `Add Node` > `utils` > `StringEssentials` menu.
+
+## Quick start
+
+Connect **String Textbox** to **String Multi Replace**, then connect its output to **String Preview**. Enter `a dog` in the textbox and `dog::cat` in `replacement_pairs`. Run the workflow. The preview shows `a cat`.
+
 ## String Textbox
 A simple multiline textbox for free form text.  
   
@@ -88,7 +111,7 @@ Checks if the input string contains any of the specified substrings. Returns a b
 - **`contains_any`**: Boolean indicating whether any substring was found
 - **`matched_string`**: The first substring that was found (empty string if none matched)
 
-# Example Usage
+### Example Usage
 
 ![exampleusage](images/examplecontainsany.png) 
 
@@ -97,37 +120,27 @@ Simply displays a string output. Can be used to view the results/changes to the 
   
 ![stringpreview](images/stringpreview.png)
   
-## Example Usage  
+### Example Usage
   
 ![exampleusage](images/examplestrip.png)  
   
 ![exampleusage](images/examplereplace.png)
 
-## Installation
-
-### ComfyUI Manager (recommended)
-
-In ComfyUI, open **Manager > Custom Nodes Manager**, search for **ComfyUI_StringEssentials**, click **Install**, then restart ComfyUI.
-
-### Manual install
-1. Navigate to the `custom_nodes` directory in your ComfyUI installation path.
-2. Clone the repository:
-```bash
-git clone https://github.com/bradsec/ComfyUI_StringEssentials.git
-```
-3. Restart ComfyUI.
-4. Select nodes from the `Add Node` > `utils` > `StringEssentials` menu.
-
----
-
 ## Tests
 
 Run `python -m unittest test_string_nodes -v` from the package directory.
 
-## Compatibility
-
-Tested on ComfyUI 0.50.0 with frontend 1.62.3 and Python 3.12. The package registers through the V3 API (`comfy_entrypoint`) when `comfy_api.v0_0_2` provides the features it needs, and falls back to V1 `NODE_CLASS_MAPPINGS` on older builds. It never registers both.
-
 ## Support
 
 If you find this useful, please consider [starring the repo](https://github.com/bradsec/ComfyUI_StringEssentials). Stars help other people discover these nodes.
+
+You can also [support development on Ko-fi](https://ko-fi.com/bradsec) or [report a problem on GitHub](https://github.com/bradsec/ComfyUI_StringEssentials/issues).
+
+## Credits and acknowledgements
+
+- **ComfyUI** by the [ComfyUI team](https://github.com/Comfy-Org/ComfyUI), [GNU GPL v3](https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE). Provides the Python API for node registration.
+- **ComfyUI Frontend** by the [ComfyUI Frontend team](https://github.com/Comfy-Org/ComfyUI_frontend), [GNU GPL v3](https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/LICENSE). Provides the extension API and widgets used by the nodes.
+
+## License
+
+[MIT License](LICENSE)
